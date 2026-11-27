@@ -13,11 +13,19 @@ export class APIError extends Error {
   /** Unique request identifier from the X-QAI-Request-Id header. */
   readonly requestId: string | undefined;
 
+  /**
+   * The model the gateway names in place of a deprecated one (the
+   * Qai-Model-Replacement header on a MODEL_DEPRECATED refusal). Undefined
+   * on every other error.
+   */
+  readonly replacement: string | undefined;
+
   constructor(
     statusCode: number,
     code: string,
     message: string,
     requestId?: string,
+    replacement?: string,
   ) {
     const msg = requestId
       ? `qai: ${statusCode} ${code}: ${message} (request_id=${requestId})`
@@ -28,6 +36,7 @@ export class APIError extends Error {
     this.statusCode = statusCode;
     this.code = code;
     this.requestId = requestId;
+    this.replacement = replacement;
   }
 
   /** True if the error is a 429 rate limit response. */
@@ -66,6 +75,15 @@ export class APIError extends Error {
   isBudgetFrozen(): boolean {
     return this.code === "BUDGET_FROZEN";
   }
+
+  /**
+   * True if the request named a model the gateway no longer serves (400
+   * MODEL_DEPRECATED). Retrying with the same model will not help;
+   * `replacement` names the one to use.
+   */
+  isModelDeprecated(): boolean {
+    return this.code === "MODEL_DEPRECATED";
+  }
 }
 
 /** Check whether an error is a rate limit APIError. */
@@ -98,6 +116,11 @@ export function isBudgetFrozenError(err: unknown): err is APIError {
   return err instanceof APIError && err.isBudgetFrozen();
 }
 
+/** Check whether an error is a MODEL_DEPRECATED APIError. */
+export function isModelDeprecatedError(err: unknown): err is APIError {
+  return err instanceof APIError && err.isModelDeprecated();
+}
+
 /**
  * Parse an API error response into an APIError.
  * @internal
@@ -125,5 +148,11 @@ export async function parseAPIError(
     // Body is not JSON — use raw text as message.
   }
 
-  return new APIError(response.status, code, message, requestId || undefined);
+  return new APIError(
+    response.status,
+    code,
+    message,
+    requestId || undefined,
+    response.headers.get("Qai-Model-Replacement") || undefined,
+  );
 }

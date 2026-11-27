@@ -23,7 +23,8 @@ export async function listModels(
 }
 
 /**
- * Get the complete pricing table for all models.
+ * Get the complete pricing table for all models, sorted by model id. The
+ * gateway sends an object keyed by model id; each entry's `id` is its key.
  * @internal — called by QuantumClient.getPricing()
  */
 export async function getPricing(
@@ -35,5 +36,7 @@ export async function getPricing(
     undefined,
   );
 
-  return data.pricing;
+  return Object.keys(data.pricing ?? {})
+    .sort()
+    .map((id) => ({ ...data.pricing[id], id }));
 }

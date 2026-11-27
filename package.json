@@ -23,8 +23,8 @@
   "author": "Quantum Encoding Ltd",
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   },
   "files": [
     "dist"

@@ -2100,6 +2100,13 @@ export interface ModelInfo {
   display_name: string;
   input_per_million: number;
   output_per_million: number;
+  /**
+   * True when the gateway still lists and prices the model but refuses a
+   * request naming it (400 MODEL_DEPRECATED). Absent on served models.
+   */
+  deprecated?: boolean;
+  /** The model to use instead of a deprecated one. */
+  replacement?: string;
   [key: string]: unknown;
 }
 
@@ -2662,7 +2669,8 @@ export interface ModelsResponseBody {
 
 /** @internal */
 export interface PricingResponseBody {
-  pricing: PricingInfo[];
+  /** Keyed by model id; each entry names its model in `model`. */
+  pricing: Record<string, Omit<PricingInfo, "id"> & { model?: string }>;
 }
 
 /** @internal */

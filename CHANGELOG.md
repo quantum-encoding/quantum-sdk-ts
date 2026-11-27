@@ -8,6 +8,22 @@ of these routes answers 404, so every call to these methods already failed.
 The types for the scraper routes, retired on 31 Aug 2026, go too. Every path
 the SDK still calls matches a route the gateway serves.
 
+### Added
+- **Model deprecation** (gateway 2026-11-19): `ModelInfo.deprecated` and
+  `ModelInfo.replacement` from `/qai/v1/models`. A request naming a
+  deprecated model is refused with 400 `MODEL_DEPRECATED`; `APIError`
+  gains `replacement` (from the `Qai-Model-Replacement` header) and
+  `isModelDeprecated()`, and `isModelDeprecatedError` is exported.
+
+### Fixed
+- `getPricing()` returned the gateway's object keyed by model id where its
+  type promised an array, so array methods on the result threw. It now
+  returns an array sorted by id, each entry's `id` set from its key.
+
+### Dependencies
+- `typescript` 5.9 → 7.0 and `@types/node` 25 → 26 (dev only); the
+  emitted `dist/` keeps its `.d.ts` per module.
+
 ### Removed — BREAKING
 - **User batch** (`POST /qai/v1/batch`, `POST /qai/v1/batch/jsonl`,
   `GET /qai/v1/batch/jobs`, `GET /qai/v1/batch/jobs/{id}`):

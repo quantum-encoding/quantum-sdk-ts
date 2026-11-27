@@ -10,6 +10,7 @@ export {
   isInsufficientBalanceError,
   isSpendCapError,
   isBudgetFrozenError,
+  isModelDeprecatedError,
 } from "./errors.js";
 
 // ── Chat helpers ────────────────────────────────────────────────────
